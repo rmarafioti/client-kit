@@ -6,6 +6,6 @@
     { "repo": "rmarafioti/personal-website", "autoMerge": true },
     { "repo": "rmarafioti/legacyTattoo", "autoMerge": true },
     { "repo": "rmarafioti/pet_bodega", "autoMerge": true },
-    { "repo": "rmarafioti/good_boys_website", "autoMerge": false }
+    { "repo": "rmarafioti/good_boys_website", "autoMerge": true }
   ]
 }
