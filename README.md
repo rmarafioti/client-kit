@@ -7,7 +7,7 @@ The shared docs every 3DWD client website follows to show the content its site o
 - `docs/cms/`: the client guide. `client-website.md` is the base (environment variables, the API, fetching CMS data, images, the revalidate route, testing). Each ability has its own doc that builds on it: `posts.md`, `galleries.md`, `staff-profiles.md` and `faqs.md`, and one more per future ability. `contact.md` is the contact form, wired at onboarding rather than an ability. Every client repo gets the whole folder, whatever abilities its site uses; its own `docs/site.md` says which ones it reads.
 - `clients.json`: the client repos the folder is synced to, and whether each one's sync pull requests auto-merge. It also lists `rmarafioti/frontend_scaffold`, the template every new client website starts from (the backend's `docs/deploy.md` → Onboarding, path A): it isn't a client website, but synced like one, a repo made from it starts with the current guide.
 - `.github/workflows/sync.yml`: the sync.
-- `templates/ci.yml`: the CI every client repo copies as `.github/workflows/ci.yml` when it is onboarded: the `cms` job (the drift checks) and the `check` job (lint, the Prettier check, tests and the build). It isn't synced, so a repo already onboarded copies a changed template by hand, on its next branch.
+- `templates/ci.yml`: the CI every client repo copies as `.github/workflows/ci.yml` when it is onboarded: the `cms` job (the drift checks) and the `check` job (lint, the Prettier check, tests, the build, and `npm audit` for high or critical advisories in what the site ships). It isn't synced, so a repo already onboarded copies a changed template by hand, on its next branch.
 
 The facts in `docs/cms/` come from the Headless CMS backend (`rmarafioti/3d_wd_backend`), whose `docs/endpoints.md` is the source of truth. This repo is maintained from the backend's Claude session, and its `/doc-sync` checks `docs/cms/` against the backend's docs.
 
@@ -54,6 +54,15 @@ The steps are in the backend's `docs/deploy.md` → Onboarding a client website.
    - `.github/workflows/ci.yml` from `templates/ci.yml`.
 5. Add a ruleset on `main` requiring the `cms` and `check` checks, and the Vercel Ignored Build Step.
 6. Set `autoMerge: true`.
+
+## Pinned actions
+
+Every GitHub Action in `sync.yml` and `templates/ci.yml` is pinned to a full commit SHA, with its version in a comment, so a moved tag can't change what runs. To update one:
+
+1. Read the new version's release notes.
+2. Get its SHA: `gh api repos/actions/checkout/commits/<version> --jq .sha`.
+3. Change the SHA and the comment together, everywhere the action is used here.
+4. Copy `templates/ci.yml` to each client repo on its next branch.
 
 ## Secrets
 

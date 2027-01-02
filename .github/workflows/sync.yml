@@ -1,5 +1,6 @@
 # Sync: copies docs/cms/ into every client repo in clients.json as a pull request from the
-# 3dwd-sync GitHub App, set to auto-merge on green CI where clients.json allows it.
+# 3dwd-sync GitHub App, set to auto-merge on green CI where clients.json allows it. Each action is
+# pinned to a full commit SHA, so a moved tag can't change what runs with the App's key.
 name: Sync
 
 on:
@@ -24,7 +25,7 @@ jobs:
     outputs:
       clients: ${{ steps.read.outputs.clients }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: read
         run: echo "clients=$(jq -c .clients clients.json)" >> "$GITHUB_OUTPUT"
 
@@ -41,7 +42,7 @@ jobs:
       AUTO_MERGE: ${{ matrix.client.autoMerge }}
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: kit
 
@@ -52,14 +53,14 @@ jobs:
 
       # A token for this one client repo, valid for about an hour and revoked when the job ends.
       - id: app
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.SYNC_CLIENT_ID }}
           private-key: ${{ secrets.SYNC_APP_PRIVATE_KEY }}
           owner: ${{ steps.target.outputs.owner }}
           repositories: ${{ steps.target.outputs.name }}
 
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ matrix.client.repo }}
           token: ${{ steps.app.outputs.token }}
